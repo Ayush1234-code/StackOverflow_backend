@@ -1,0 +1,6 @@
+
+> stackflow-backend@0.1.0 dev
+> node --watch src/server.js
+
+[db] Connected to MongoDB (stackflow)
+[http] API listening on http://localhost:4000
