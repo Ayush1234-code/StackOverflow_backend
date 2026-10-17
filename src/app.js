@@ -44,6 +44,8 @@ export function createApp() {
         return callback(null, false)
       },
       credentials: false,
+      methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   )
 

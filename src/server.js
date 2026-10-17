@@ -98,6 +98,9 @@ async function main() {
   }
 
   console.info(`[http] API listening on http://localhost:${env.port}`)
+  if (env.corsOrigins.length) {
+    console.info(`[http] CORS allowlist: ${env.corsOrigins.join(', ')}`)
+  }
 
   let shuttingDown = false
 

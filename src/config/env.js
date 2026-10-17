@@ -2,7 +2,7 @@ import dotenv from 'dotenv'
 
 dotenv.config({ quiet: true })
 
-const isProd = process.env.NODE_ENV === 'production'
+const isProd = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true'
 
 function required(name, fallback) {
   const value = process.env[name]
@@ -19,6 +19,15 @@ function fromList(value, fallback) {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
+}
+
+function normalizeOrigin(value) {
+  if (!value) return null
+  try {
+    return new URL(value).origin
+  } catch {
+    return value.replace(/\/+$/, '')
+  }
 }
 
 function positiveNumber(value, fallback) {
@@ -45,10 +54,16 @@ function resolveMongoUri() {
  * supported (comma-separated) for extra preview origins. In production at
  * least one frontend origin must be configured.
  */
+/** Live Vercel deployment — merged in production so CORS works if Render still has a placeholder FRONTEND_URL. */
+const DEPLOYED_FRONTEND_ORIGINS = ['https://stack-overflow-frontend-vkd4.vercel.app']
+
 function resolveCorsOrigins() {
   const explicit = fromList(process.env.CORS_ORIGINS, null) ?? []
   const frontendUrl = process.env.FRONTEND_URL?.trim()
-  const origins = frontendUrl ? [...explicit, frontendUrl] : explicit
+  const deployed = isProd ? DEPLOYED_FRONTEND_ORIGINS : []
+  const origins = [
+    ...new Set([...explicit, frontendUrl, ...deployed].map(normalizeOrigin).filter(Boolean)),
+  ]
   if (origins.length) return origins
   if (!isProd) return ['http://localhost:5173', 'http://localhost:4173']
   throw new Error('Missing required environment variable: FRONTEND_URL (or CORS_ORIGINS)')
