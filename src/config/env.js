@@ -55,8 +55,10 @@ function resolveMongoUri() {
  * least one frontend origin must be configured.
  */
 /** Live Vercel deployment — merged in production so CORS works if Render still has a placeholder FRONTEND_URL. */
-const DEPLOYED_FRONTEND_ORIGINS = ['https://stack-overflow-frontend-vkd4.vercel.app']
-
+const DEPLOYED_FRONTEND_ORIGINS = [
+  'https://stack-overflow-frontend-vkd4.vercel.app',
+  'https://stack-overflow-frontend-zqq9.vercel.app',
+]
 function resolveCorsOrigins() {
   const explicit = fromList(process.env.CORS_ORIGINS, null) ?? []
   const frontendUrl = process.env.FRONTEND_URL?.trim()
