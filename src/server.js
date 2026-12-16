@@ -81,8 +81,6 @@ function explainPortInUse() {
 
 async function main() {
   registerConnectionListeners()
-  await connectDatabase(env.mongodbUri)
-
   const app = createApp()
 
   let server
@@ -103,6 +101,24 @@ async function main() {
   }
 
   let shuttingDown = false
+
+  async function connectDatabaseWithRetry() {
+    let attempt = 0
+    while (!shuttingDown) {
+      try {
+        await connectDatabase(env.mongodbUri)
+        return
+      } catch (error) {
+        attempt += 1
+        console.error(
+          `[db] Initial connection attempt ${attempt} failed: ${error.message}. Retrying in 5 seconds.`,
+        )
+        await delay(5000)
+      }
+    }
+  }
+
+  void connectDatabaseWithRetry()
 
   function shutdown(signal) {
     if (shuttingDown) return

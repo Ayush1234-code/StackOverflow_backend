@@ -49,26 +49,22 @@ function resolveMongoUri() {
 }
 
 /**
- * The cross-origin allowlist. FRONTEND_URL is the Vercel app origin and is the
- * value Render conveniently exposes as $FRONTEND_URL; CORS_ORIGINS also stays
- * supported (comma-separated) for extra preview origins. In production at
- * least one frontend origin must be configured.
+ * Production is pinned to the deployed frontend origin. Local development can
+ * override its localhost defaults with FRONTEND_URL or comma-separated
+ * CORS_ORIGINS.
  */
-/** Live Vercel deployment — merged in production so CORS works if Render still has a placeholder FRONTEND_URL. */
-const DEPLOYED_FRONTEND_ORIGINS = [
-  'https://stack-overflow-frontend-vkd4.vercel.app',
-  'https://stack-overflow-frontend-zqq9.vercel.app',
-]
+/** The single production frontend origin allowed to call this API from browsers. */
+const PRODUCTION_FRONTEND_ORIGIN = 'https://stack-overflow-frontend-neon.vercel.app'
 function resolveCorsOrigins() {
+  if (isProd) return [PRODUCTION_FRONTEND_ORIGIN]
+
   const explicit = fromList(process.env.CORS_ORIGINS, null) ?? []
   const frontendUrl = process.env.FRONTEND_URL?.trim()
-  const deployed = isProd ? DEPLOYED_FRONTEND_ORIGINS : []
   const origins = [
-    ...new Set([...explicit, frontendUrl, ...deployed].map(normalizeOrigin).filter(Boolean)),
+    ...new Set([...explicit, frontendUrl].map(normalizeOrigin).filter(Boolean)),
   ]
   if (origins.length) return origins
-  if (!isProd) return ['http://localhost:5173', 'http://localhost:4173']
-  throw new Error('Missing required environment variable: FRONTEND_URL (or CORS_ORIGINS)')
+  return ['http://localhost:5173', 'http://localhost:4173']
 }
 
 /**
@@ -86,7 +82,7 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   isProduction: isProd,
 
-  port: positiveNumber(process.env.PORT, 4000),
+  port: positiveNumber(process.env.PORT, 4100),
 
   mongodbUri: resolveMongoUri(),
   dnsServers: fromList(process.env.DNS_SERVERS, []),

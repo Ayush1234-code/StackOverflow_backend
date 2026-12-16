@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const PRODUCTION_FRONTEND = 'https://stack-overflow-frontend-vkd4.vercel.app'
+const PRODUCTION_FRONTEND = 'https://stack-overflow-frontend-neon.vercel.app'
 
-test('production CORS allows the deployed Vercel frontend origin', () => {
+test('production CORS allows only the deployed Vercel frontend origin and its API preflights', () => {
   const script = fileURLToPath(new URL('./cors.prod-check.mjs', import.meta.url))
   const result = spawnSync(process.execPath, [script], {
     encoding: 'utf8',

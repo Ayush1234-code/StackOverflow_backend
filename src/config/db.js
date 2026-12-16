@@ -16,9 +16,14 @@ function configureSrvDns(uri) {
 export function connectDatabase(uri = env.mongodbUri) {
   if (!connectionPromise) {
     configureSrvDns(uri)
-    connectionPromise = mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000,
-    })
+    connectionPromise = mongoose
+      .connect(uri, { serverSelectionTimeoutMS: 5000 })
+      .catch((error) => {
+        // Allow the startup retry loop to make a fresh attempt after transient
+        // DNS, network, or Atlas availability failures.
+        connectionPromise = null
+        throw error
+      })
   }
   return connectionPromise
 }
